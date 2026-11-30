@@ -6,6 +6,7 @@ import StickyAddToCart from './StickyAddToCart';
 import { SITE_CONFIG } from '@/config/site';
 import { sortedImages } from '@/lib/images';
 import { waLink, buildOrderMessage } from '@/lib/whatsapp';
+import { makeOrderCode, saveOrder } from '@/lib/orders';
 import {
   EMPTY_DELIVERY,
   INDIAN_STATES,
@@ -28,6 +29,11 @@ export default function OrderPanel({ product, whatsapp = '+917907139297' }) {
   const [sentWaUrl, setSentWaUrl] = useState('');
   const { addItem } = useCart();
   const addBtnRef = useRef(null);
+  // One order number per choice of colour/size/quantity, so tapping "Order" twice saves one order.
+  const orderCodeRef = useRef('');
+  useEffect(() => {
+    orderCodeRef.current = '';
+  }, [size, colour, qty]);
 
   useEffect(() => {
     setUrl(window.location.origin + window.location.pathname);
@@ -79,9 +85,18 @@ export default function OrderPanel({ product, whatsapp = '+917907139297' }) {
     if (!check.isValid) return;
 
     saveDelivery(delivery);
+    if (!orderCodeRef.current) orderCodeRef.current = makeOrderCode();
+    const code = orderCodeRef.current;
+    saveOrder({
+      code,
+      source: 'product',
+      items: [{ name: product.name, sku: product.sku, slug: product.slug, size, colour, qty, price: product.price }],
+      total: (Number(product.price) || 0) * Number(qty || 1),
+      delivery,
+    });
     const targetUrl = waLink(
       whatsapp || '+917907139297',
-      buildOrderMessage({ product, size, colour, qty, url, delivery })
+      buildOrderMessage({ product, size, colour, qty, url, delivery, orderCode: code })
     );
     setSentWaUrl(targetUrl);
     if (typeof window !== 'undefined') {
@@ -369,8 +384,8 @@ export default function OrderPanel({ product, whatsapp = '+917907139297' }) {
                 className="mt-0.5 h-4 w-4 shrink-0 accent-burgundy"
               />
               <span>
-                I consent to share my contact and delivery details with KAYATHI LABEL via WhatsApp
-                to confirm and process this order. <span className="text-red-700">*</span>
+                I consent to share my contact and delivery details with KAYATHI LABEL (saved with my
+                order and sent via WhatsApp) to confirm and process this order. <span className="text-red-700">*</span>
               </span>
             </label>
             {submitted && errors.consent && (
@@ -428,6 +443,11 @@ export default function OrderPanel({ product, whatsapp = '+917907139297' }) {
           <p className="mt-1 text-xs text-espresso/80">
             Please send the pre-filled message in WhatsApp so our team can confirm your order.
           </p>
+          {orderCodeRef.current && (
+            <p className="mt-1 text-xs text-espresso/80">
+              Your order number: <strong className="tracking-wider text-burgundy">{orderCodeRef.current}</strong>
+            </p>
+          )}
           <a
             href={sentWaUrl}
             target="_blank"

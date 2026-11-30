@@ -319,7 +319,7 @@ export const SITE_CONFIG = {
       sections: [
         {
           heading: '1. Information We Collect',
-          body: 'TODO (Owner: review privacy details): When you contact or order from KAYATHI LABEL via WhatsApp, phone, or email, we collect only the details needed to fulfil your order—such as your name, phone number, delivery address, and order preferences.',
+          body: 'TODO (Owner: review privacy details): When you contact or order from KAYATHI LABEL via WhatsApp, phone, or email, we collect only the details needed to fulfil your order—such as your name, phone number, delivery address, and order preferences. When you place an order on our website, these details are saved securely with your order so our team can confirm and deliver it.',
         },
         {
           heading: '2. How We Use Your Information',

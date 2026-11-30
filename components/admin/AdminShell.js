@@ -6,6 +6,7 @@ import { supabaseBrowser } from '@/lib/supabase/client';
 
 const LINKS = [
   { href: '/admin', label: 'Dashboard' },
+  { href: '/admin/orders', label: 'Orders' },
   { href: '/admin/visitors', label: 'Visitors' },
   { href: '/admin/quick-add', label: 'Quick add' },
   { href: '/admin/products', label: 'Products' },

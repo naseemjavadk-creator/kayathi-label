@@ -116,12 +116,24 @@ export default async function Home() {
       },
       {
         '@type': 'Organization',
+        '@id': `${base}/#organization`,
         name: SITE_CONFIG.brandName,
+        alternateName: ['Kayathi Label', 'Kayathi'],
+        description:
+          'Indian ethnic fashion boutique selling handpicked sarees, jewellery, bangles, rings and accessories, ordered on WhatsApp with delivery across India.',
         url: base,
         logo: `${base}/brand/logo-on-burgundy.png`,
         email: settings.email || SITE_CONFIG.email,
         telephone: settings.phone || SITE_CONFIG.phone,
         sameAs: [settings.instagram_url || SITE_CONFIG.instagramUrl].filter(Boolean),
+        contactPoint: {
+          '@type': 'ContactPoint',
+          contactType: 'customer service',
+          telephone: settings.phone || SITE_CONFIG.phone,
+          email: settings.email || SITE_CONFIG.email,
+          areaServed: 'IN',
+          availableLanguage: ['en', 'ml'],
+        },
       },
       {
         '@type': 'ClothingStore',

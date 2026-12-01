@@ -4,7 +4,7 @@ import { getSettings } from '@/lib/data';
 import { loadPlayProducts } from '@/lib/playData';
 
 export const dynamic = 'force-dynamic';
-export const metadata = { title: 'Style quiz', description: 'Answer three quick questions and get piece suggestions from KAYATHI LABEL.' };
+export const metadata = { title: 'Style quiz', description: 'Answer three quick questions and get piece suggestions from KAYATHI LABEL.', alternates: { canonical: '/play/quiz' } };
 
 export default async function QuizPage() {
   const [products, settings] = await Promise.all([loadPlayProducts(), getSettings()]);

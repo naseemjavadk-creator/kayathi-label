@@ -5,6 +5,7 @@ import Photo from './Photo';
 import { BagIcon, ShieldCheckIcon, CloseIcon, WhatsAppIcon } from '@/components/Icons';
 import { inr } from '@/lib/format';
 import { waLink, buildCartOrderMessage } from '@/lib/whatsapp';
+import { makeOrderCode, saveOrder } from '@/lib/orders';
 import {
   EMPTY_DELIVERY,
   INDIAN_STATES,
@@ -207,6 +208,7 @@ function CartDrawer() {
   const [delivery, setDelivery] = useState(EMPTY_DELIVERY);
   const [submitted, setSubmitted] = useState(false);
   const [lastWaUrl, setLastWaUrl] = useState('');
+  const [orderCode, setOrderCode] = useState('');
 
   useEffect(() => {
     if (open) {
@@ -233,6 +235,7 @@ function CartDrawer() {
   function handlePlaceOrderClick() {
     if (items.length === 0) return;
     setSubmitted(false);
+    setOrderCode(makeOrderCode());
     setStep('form');
   }
 
@@ -244,7 +247,10 @@ function CartDrawer() {
       return;
     }
     saveDelivery(delivery);
-    const message = buildCartOrderMessage(items, total, delivery);
+    const code = orderCode || makeOrderCode();
+    if (!orderCode) setOrderCode(code);
+    saveOrder({ code, source: 'cart', items, total, delivery });
+    const message = buildCartOrderMessage(items, total, delivery, code);
     const targetUrl = waLink(whatsapp || '+917907139297', message);
     setLastWaUrl(targetUrl);
     if (typeof window !== 'undefined') {
@@ -632,8 +638,8 @@ function CartDrawer() {
                     className="mt-0.5 h-4 w-4 shrink-0 accent-burgundy"
                   />
                   <span>
-                    I consent to share my contact and delivery details with KAYATHI LABEL via
-                    WhatsApp to confirm and process this order. <span className="text-red-700">*</span>
+                    I consent to share my contact and delivery details with KAYATHI LABEL (saved
+                    with my order and sent via WhatsApp) to confirm and process this order. <span className="text-red-700">*</span>
                   </span>
                 </label>
                 {submitted && errors.consent && (
@@ -677,6 +683,11 @@ function CartDrawer() {
                 {count === 1 ? 'item' : 'items'} · {inr(total)}) and delivery details. Please tap{' '}
                 <strong>Send</strong> in WhatsApp so our team can confirm availability and dispatch.
               </p>
+              {orderCode && (
+                <p className="mt-3 text-sm text-espresso/80">
+                  Your order number: <strong className="tracking-wider text-burgundy">{orderCode}</strong>
+                </p>
+              )}
 
               <div className="mt-6 space-y-3">
                 <button
